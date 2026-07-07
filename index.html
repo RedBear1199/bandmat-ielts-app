@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bandmate — Study for IELTS together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101426;
+    --ink-soft:#3B415C;
+    --paper:#F4F5F0;
+    --panel:#FFFFFF;
+    --indigo:#4B4FFC;
+    --indigo-deep:#3538C7;
+    --gold:#F0B429;
+    --mint:#1FAB89;
+    --line:#DBDEE7;
+    --line-soft:#EAEBF1;
+    --danger:#E0553E;
+
+    --display:'Fraunces', serif;
+    --body:'Inter', sans-serif;
+    --mono:'IBM Plex Mono', monospace;
+
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16,20,38,0.04), 0 8px 24px rgba(16,20,38,0.06);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--body);
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+  :focus-visible{ outline:2.5px solid var(--indigo); outline-offset:2px; }
+
+  /* ---------- Shell layout ---------- */
+  .shell{
+    max-width:1280px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:236px 1fr;
+    min-height:100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    border-right:1px solid var(--line);
+    padding:28px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--display);
+    font-weight:600;
+    font-size:1.35rem;
+    letter-spacing:-0.01em;
+  }
+  .brand .mark{
+    width:30px;height:30px; border-radius:8px;
+    background:var(--indigo);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff; font-family:var(--mono); font-size:0.85rem; font-weight:600;
+  }
+  nav.tabs{ display:flex; flex-direction:column; gap:2px; }
+  .tab-btn{
+    text-align:left;
+    border:none; background:transparent;
+    padding:11px 12px;
+    border-radius:10px;
+    font-size:0.94rem;
+    font-weight:500;
+    color:var(--ink-soft);
+    cursor:pointer;
+    display:flex; align-items:center; gap:10px;
+    transition:background .15s ease, color .15s ease;
+  }
+  .tab-btn .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--line);
+    flex-shrink:0;
+  }
+  .tab-btn:hover{ background:var(--line-soft); color:var(--ink); }
+  .tab-btn.active{ background:var(--ink); color:#fff; }
+  .tab-btn.active .dot{ background:var(--gold); }
+
+  .sidebar-foot{
+    margin-top:auto;
+    border-top:1px solid var(--line);
+    padding-top:16px;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    line-height:1.5;
+  }
+
+  /* ---------- Main ---------- */
+  main{ padding:34px 40px 80px; min-width:0; }
+  .view{ display:none; animation:fadeUp .35s ease; }
+  .view.active{ display:block; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .view-header{ margin-bottom:28px; }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--indigo-deep);
+    margin:0 0 8px;
+  }
+  h1.title{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:2.1rem;
+    letter-spacing:-0.01em;
+    margin:0 0 8px;
+  }
+  p.subtitle{ margin:0; color:var(--ink-soft); font-size:1rem; max-width:56ch; }
+
+  /* ---------- Band ruler (signature element) ---------- */
+  .band-ruler-wrap{
+    background:var(--ink);
+    border-radius:20px;
+    padding:32px 36px;
+    color:#fff;
+    display:grid;
+    grid-template-columns:1.1fr 1.4fr;
+    gap:32px;
+    align-items:center;
+    margin-bottom:32px;
+    position:relative;
+    overflow:hidden;
+  }
+  .band-ruler-wrap::before{
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(600px 200px at 85% 20%, rgba(75,79,252,0.35), transparent 70%);
+    pointer-events:none;
+  }
+  .brw-copy{ position:relative; z-index:1; }
+  .brw-copy .eyebrow{ color:var(--gold); }
+  .brw-copy h2{
+    font-family:var(--display); font-weight:600; font-size:1.7rem;
+    margin:0 0 10px; letter-spacing:-0.01em; line-height:1.2;
+  }
+  .brw-copy p{ color:#C7CAD9; margin:0 0 18px; max-width:38ch; font-size:0.96rem; }
+  .brw-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--indigo); color:#fff;
+    border:none; border-radius:10px;
+    padding:11px 18px; font-weight:600; font-size:0.92rem;
+    cursor:pointer;
+  }
+  .brw-cta:hover{ background:var(--indigo-deep); }
+
+  .ruler{ position:relative; z-index:1; padding:8px 0; }
+  .ruler-track{
+    position:relative;
+    height:10px;
+    background:linear-gradient(90deg, #262B45, #3B4066);
+    border-radius:6px;
+  }
+  .ruler-ticks{
+    display:flex; justify-content:space-between;
+    font-family:var(--mono); font-size:0.72rem; color:#8B90AD;
+    margin-top:10px;
+  }
+  .ruler-pin{
+    position:absolute; top:-30px;
+    transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center;
+    gap:4px;
+  }
+  .ruler-pin .chip{
+    font-family:var(--mono); font-weight:600; font-size:0.78rem;
+    padding:3px 8px; border-radius:20px;
+    white-space:nowrap;
+  }
+  .ruler-pin.current .chip{ background:#fff; color:var(--ink); }
+  .ruler-pin.target .chip{ background:var(--gold); color:var(--ink); }
+  .ruler-pin .stem{ width:2px; height:14px; }
+  .ruler-pin.current .stem{ background:#fff; }
+  .ruler-pin.target .stem{ background:var(--gold); }
+
+  /* ---------- Stat cards ---------- */
+  .stat-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:36px;
+  }
+  .stat-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px; box-shadow:var(--shadow);
+  }
+  .stat-card .num{
+    font-family:var(--mono); font-size:1.9rem; font-weight:600; color:var(--indigo-deep);
+    display:block; margin-bottom:2px;
+  }
+  .stat-card .label{ font-size:0.86rem; color:var(--ink-soft); }
+
+  /* ---------- Section headers ---------- */
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between; margin:44px 0 18px;
+    gap:16px; flex-wrap:wrap;
+  }
+  .section-head h3{ font-family:var(--display); font-size:1.3rem; font-weight:600; margin:0; }
+  .section-head .link-btn{
+    background:none; border:none; color:var(--indigo-deep); font-weight:600;
+    font-size:0.88rem; cursor:pointer; padding:0;
+  }
+
+  /* ---------- Filter bar ---------- */
+  .filter-bar{
+    display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;
+  }
+  .filter-bar input[type="text"]{
+    flex:1; min-width:200px;
+    padding:11px 14px; border-radius:10px; border:1px solid var(--line);
+    font-family:var(--body); font-size:0.92rem; background:var(--panel);
+  }
+  .chip-select{
+    padding:10px 14px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel); font-size:0.86rem; font-family:var(--body); color:var(--ink);
+    cursor:pointer;
+  }
+
+  /* ---------- Teacher cards ---------- */
+  .card-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(272px,1fr)); gap:18px; }
+  .teacher-card, .buddy-card, .group-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .t-top{ display:flex; gap:12px; align-items:center; }
+  .avatar{
+    width:46px; height:46px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:600; font-size:1.05rem; color:#fff;
+    flex-shrink:0;
+  }
+  .t-name{ font-weight:600; font-size:0.98rem; }
+  .t-sub{ font-size:0.8rem; color:var(--ink-soft); }
+  .tag-row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tag{
+    font-size:0.72rem; font-family:var(--mono); padding:3px 9px; border-radius:20px;
+    background:var(--line-soft); color:var(--ink-soft);
+  }
+  .t-meta{ display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; color:var(--ink-soft); }
+  .t-meta .rate{ font-family:var(--mono); font-weight:600; color:var(--ink); }
+  .stars{ color:var(--gold); font-size:0.85rem; }
+
+  .btn{
+    border:none; border-radius:10px; padding:10px 14px; font-weight:600; font-size:0.86rem;
+    cursor:pointer; width:100%;
+  }
+  .btn-primary{ background:var(--indigo); color:#fff; }
+  .btn-primary:hover{ background:var(--indigo-deep); }
+  .btn-secondary{ background:var(--ink); color:#fff; }
+  .btn-secondary:hover{ background:#262B45; }
+  .btn-ghost{ background:var(--line-soft); color:var(--ink); }
+  .btn-ghost:hover{ background:var(--line); }
+  .btn-mint{ background:var(--mint); color:#fff; }
+  .btn-mint:hover{ background:#178b6e; }
+  .btn[disabled]{ background:var(--line); color:var(--ink-soft); cursor:not-allowed; }
+
+  /* ---------- Buddy card specifics ---------- */
+  .buddy-scores{ display:flex; gap:18px; }
+  .buddy-scores div{ font-size:0.78rem; color:var(--ink-soft); }
+  .buddy-scores span{ display:block; font-family:var(--mono); font-size:1.15rem; color:var(--ink); font-weight:600; }
+
+  /* ---------- Groups ---------- */
+  .group-card .members{ display:flex; }
+  .group-card .members .avatar{ width:30px; height:30px; font-size:0.75rem; margin-left:-8px; border:2px solid var(--panel); }
+  .group-card .members .avatar:first-child{ margin-left:0; }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(16,20,38,0.5);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal-overlay.active{ display:flex; }
+  .modal{
+    background:var(--panel); border-radius:18px; max-width:420px; width:100%;
+    padding:28px; box-shadow:0 20px 60px rgba(16,20,38,0.25);
+    animation:fadeUp .25s ease;
+  }
+  .modal h4{ font-family:var(--display); font-size:1.25rem; margin:0 0 6px; font-weight:600; }
+  .modal p.mod-sub{ color:var(--ink-soft); font-size:0.9rem; margin:0 0 20px; }
+  .slot-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:20px; }
+  .slot{
+    border:1px solid var(--line); border-radius:8px; padding:9px 6px; text-align:center;
+    font-family:var(--mono); font-size:0.8rem; cursor:pointer; background:var(--paper);
+  }
+  .slot:hover{ border-color:var(--indigo); }
+  .slot.selected{ background:var(--indigo); color:#fff; border-color:var(--indigo); }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-actions .btn{ flex:1; }
+  .modal-close{
+    position:absolute; top:18px; right:20px; background:none; border:none; cursor:pointer;
+    font-size:1.1rem; color:var(--ink-soft);
+  }
+  .modal{ position:relative; }
+  .confirm-box{
+    background:var(--line-soft); border-radius:10px; padding:14px; font-size:0.85rem; color:var(--ink-soft); margin-bottom:18px;
+    display:none;
+  }
+  .confirm-box.show{ display:block; }
+  .confirm-box strong{ color:var(--ink); }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:13px 22px; border-radius:12px;
+    font-size:0.88rem; font-weight:500; box-shadow:var(--shadow);
+    opacity:0; pointer-events:none; transition:all .3s ease; z-index:60;
+    display:flex; align-items:center; gap:10px;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast .dot{ width:8px; height:8px; border-radius:50%; background:var(--mint); flex-shrink:0; }
+
+  /* ---------- Profile ---------- */
+  .profile-grid{ display:grid; grid-template-columns:280px 1fr; gap:24px; }
+  .profile-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px; text-align:center; box-shadow:var(--shadow); height:fit-content;
+  }
+  .profile-card .avatar{ width:72px; height:72px; font-size:1.6rem; margin:0 auto 14px; }
+  .profile-card h4{ font-family:var(--display); margin:0 0 4px; font-size:1.2rem; }
+  .profile-card .p-sub{ color:var(--ink-soft); font-size:0.86rem; margin-bottom:18px; }
+  .pref-row{
+    display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid var(--line-soft);
+    font-size:0.88rem;
+  }
+  .pref-row:first-of-type{ border-top:none; }
+  .pref-row .k{ color:var(--ink-soft); }
+  .pref-row .v{ font-weight:600; font-family:var(--mono); }
+
+  .settings-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px; box-shadow:var(--shadow);
+  }
+  .settings-card h4{ font-family:var(--display); font-size:1.1rem; margin:0 0 18px; }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:0.82rem; color:var(--ink-soft); margin-bottom:6px; font-weight:500; }
+  .field select, .field input{
+    width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--line);
+    font-family:var(--body); font-size:0.92rem; background:var(--paper);
+  }
+
+  /* Mobile top bar */
+  .mobile-bar{ display:none; }
+
+  @media (max-width: 900px){
+    .shell{ grid-template-columns:1fr; }
+    .sidebar{
+      position:sticky; top:0; height:auto; flex-direction:row; align-items:center;
+      padding:14px 16px; overflow-x:auto; border-right:none; border-bottom:1px solid var(--line);
+      z-index:40; background:var(--paper);
+    }
+    .sidebar .brand{ display:none; }
+    .sidebar-foot{ display:none; }
+    nav.tabs{ flex-direction:row; gap:6px; }
+    .tab-btn{ white-space:nowrap; }
+    main{ padding:22px 18px 70px; }
+    .band-ruler-wrap{ grid-template-columns:1fr; padding:24px; }
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+    .profile-grid{ grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .view, .modal, .toast{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="mark">B7</span> Bandmate</div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-view="dashboard"><span class="dot"></span>Dashboard</button>
+      <button class="tab-btn" data-view="teachers"><span class="dot"></span>Find Teachers</button>
+      <button class="tab-btn" data-view="buddies"><span class="dot"></span>Study Buddies</button>
+      <button class="tab-btn" data-view="groups"><span class="dot"></span>Study Groups</button>
+      <button class="tab-btn" data-view="profile"><span class="dot"></span>Profile</button>
+    </nav>
+    <div class="sidebar-foot">Exam day is a date on the calendar.<br>Getting there is a daily habit.</div>
+  </aside>
+
+  <main>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <section class="view active" id="view-dashboard">
+      <div class="view-header">
+        <p class="eyebrow">Dashboard</p>
+        <h1 class="title">Good to see you, Minh.</h1>
+        <p class="subtitle">18 days until your test. Here's where you stand and what's next.</p>
+      </div>
+
+      <div class="band-ruler-wrap">
+        <div class="brw-copy">
+          <p class="eyebrow">Your band scale</p>
+          <h2>You're 1.5 bands from target.</h2>
+          <p>Close that gap with a Speaking tutor and a Writing-focused study group.</p>
+          <button class="brw-cta" onclick="goTo('teachers')">Find a teacher →</button>
+        </div>
+        <div class="ruler">
+          <div class="ruler-track" style="position:relative;">
+            <div class="ruler-pin current" style="left:61%;">
+              <span class="chip">You · 6.0</span>
+              <span class="stem"></span>
+            </div>
+            <div class="ruler-pin target" style="left:83%; top:32px;">
+              <span class="stem"></span>
+              <span class="chip">Target · 7.5</span>
+            </div>
+          </div>
+          <div class="ruler-ticks">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><span class="num">2</span><span class="label">Classes booked this week</span></div>
+        <div class="stat-card"><span class="num">5</span><span class="label">Study buddies connected</span></div>
+        <div class="stat-card"><span class="num">12</span><span class="label">Day study streak</span></div>
+      </div>
+
+      <div class="section-head">
+        <h3>Recommended teachers for your Speaking gap</h3>
+        <button class="link-btn" onclick="goTo('teachers')">See all →</button>
+      </div>
+      <div class="card-grid" id="dash-teachers"></div>
+
+      <div class="section-head">
+        <h3>Learners with the same target: 7.5</h3>
+        <button class="link-btn" onclick="goTo('buddies')">See all →</button>
+      </div>
+      <div class="card-grid" id="dash-buddies"></div>
+    </section>
+
+    <!-- ===================== TEACHERS ===================== -->
+    <section class="view" id="view-teachers">
+      <div class="view-header">
+        <p class="eyebrow">Find Teachers</p>
+        <h1 class="title">Book a class, not a search marathon.</h1>
+        <p class="subtitle">Filter by the skill you're weakest in, see real availability, and lock in a slot in under a minute.</p>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="teacher-search" placeholder="Search by name or keyword…" oninput="renderTeachers()">
+        <select class="chip-select" id="filter-skill" onchange="renderTeachers()">
+          <option value="">All skills</option>
+          <option>Speaking</option>
+          <option>Writing</option>
+          <option>Reading</option>
+          <option>Listening</option>
+        </select>
+        <select class="chip-select" id="filter-price" onchange="renderTeachers()">
+          <option value="">Any price</option>
+          <option value="20">Under $20/hr</option>
+          <option value="35">Under $35/hr</option>
+          <option value="9999">$35/hr+</option>
+        </select>
+      </div>
+      <div class="card-grid" id="all-teachers"></div>
+    </section>
+
+    <!-- ===================== BUDDIES ===================== -->
+    <section class="view" id="view-buddies">
+      <div class="view-header">
+        <p class="eyebrow">Study Buddies</p>
+        <h1 class="title">Studying alone is where momentum goes to die.</h1>
+        <p class="subtitle">Match with learners chasing the same band score, and keep each other honest.</p>
+      </div>
+      <div class="filter-bar">
+        <select class="chip-select" id="filter-target" onchange="renderBuddies()">
+          <option value="">Any target band</option>
+          <option>6.0</option><option>6.5</option><option>7.0</option><option>7.5</option><option>8.0</option>
+        </select>
+        <select class="chip-select" id="filter-focus" onchange="renderBuddies()">
+          <option value="">Any focus</option>
+          <option>Speaking</option><option>Writing</option><option>Reading</option><option>Listening</option>
+        </select>
+      </div>
+      <div class="card-grid" id="all-buddies"></div>
+    </section>
+
+    <!-- ===================== GROUPS ===================== -->
+    <section class="view" id="view-groups">
+      <div class="view-header">
+        <p class="eyebrow">Study Groups</p>
+        <h1 class="title">Small groups, shared deadlines.</h1>
+        <p class="subtitle">Join a scheduled session or spin up your own around the skill you need most.</p>
+      </div>
+      <div class="card-grid" id="all-groups"></div>
+    </section>
+
+    <!-- ===================== PROFILE ===================== -->
+    <section class="view" id="view-profile">
+      <div class="view-header">
+        <p class="eyebrow">Profile</p>
+        <h1 class="title">Your study profile</h1>
+        <p class="subtitle">This is what teachers and study buddies see when they match with you.</p>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-card">
+          <div class="avatar" style="background:var(--indigo); margin:0 auto 14px;">M</div>
+          <h4>Minh Tran</h4>
+          <div class="p-sub">Target band 7.5 · Test on 25 Jul</div>
+          <div class="pref-row"><span class="k">Current band</span><span class="v">6.0</span></div>
+          <div class="pref-row"><span class="k">Weakest skill</span><span class="v">Speaking</span></div>
+          <div class="pref-row"><span class="k">Daily goal</span><span class="v">45 min</span></div>
+          <div class="pref-row"><span class="k">Buddies</span><span class="v">5</span></div>
+        </div>
+        <div class="settings-card">
+          <h4>Study preferences</h4>
+          <div class="field">
+            <label for="p-target">Target band score</label>
+            <select id="p-target"><option>6.0</option><option>6.5</option><option>7.0</option><option selected>7.5</option><option>8.0</option><option>8.5</option></select>
+          </div>
+          <div class="field">
+            <label for="p-focus">Skill to focus on</label>
+            <select id="p-focus"><option selected>Speaking</option><option>Writing</option><option>Reading</option><option>Listening</option></select>
+          </div>
+          <div class="field">
+            <label for="p-date">Exam date</label>
+            <input type="date" id="p-date" value="2026-07-25">
+          </div>
+          <button class="btn btn-primary" style="width:auto; padding:11px 20px;" onclick="showToast('Preferences saved')">Save changes</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== BOOKING MODAL ===================== -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('booking-modal')">✕</button>
+    <h4 id="bm-title">Book a class</h4>
+    <p class="mod-sub" id="bm-sub">Pick an available time slot.</p>
+    <div class="slot-grid" id="bm-slots"></div>
+    <div class="confirm-box" id="bm-confirm"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('booking-modal')">Cancel</button>
+      <button class="btn btn-primary" id="bm-confirm-btn" disabled onclick="confirmBooking()">Confirm booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CONNECT MODAL ===================== -->
+<div class="modal-overlay" id="connect-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('connect-modal')">✕</button>
+    <h4 id="cm-title">Connect</h4>
+    <p class="mod-sub" id="cm-sub">Send a study-buddy request.</p>
+    <div class="confirm-box show" id="cm-note"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('connect-modal')">Cancel</button>
+      <button class="btn btn-mint" onclick="confirmConnect()">Send request</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toast-text">Done</span></div>
+
+<script>
+/* ---------------- Mock data ---------------- */
+const AVATAR_COLORS = ['#4B4FFC','#1FAB89','#F0B429','#E0553E','#3B415C','#7B5FEF'];
+const colorFor = i => AVATAR_COLORS[i % AVATAR_COLORS.length];
+
+const teachers = [
+  {name:'Sarah Whitfield', sub:'Ex-IELTS examiner · 8 yrs', skills:['Speaking','Writing'], rate:38, rating:4.9, slots:['Mon 6pm','Tue 7am','Wed 6pm','Thu 8pm','Fri 7am','Sat 10am']},
+  {name:'Daniel Cho', sub:'Band 9 Speaking coach', skills:['Speaking'], rate:22, rating:4.8, slots:['Mon 8am','Mon 8pm','Wed 8am','Thu 6pm','Sat 9am','Sun 11am']},
+  {name:'Priya Nair', sub:'Academic Writing specialist', skills:['Writing'], rate:29, rating:4.7, slots:['Tue 6pm','Wed 7pm','Thu 7am','Fri 6pm','Sat 1pm','Sun 3pm']},
+  {name:'Marco Belline', sub:'Listening & Reading drills', skills:['Listening','Reading'], rate:18, rating:4.6, slots:['Mon 7am','Tue 8pm','Wed 9am','Fri 8pm','Sat 11am','Sun 9am']},
+  {name:'Yuki Tanaka', sub:'Conversational fluency focus', skills:['Speaking'], rate:25, rating:4.9, slots:['Mon 9pm','Tue 9am','Thu 9pm','Fri 9am','Sat 2pm','Sun 10am']},
+  {name:'Elena Petrova', sub:'Task 2 essay structure', skills:['Writing','Reading'], rate:33, rating:4.8, slots:['Mon 10am','Tue 6pm','Wed 8pm','Fri 10am','Sat 3pm','Sun 1pm']},
+];
+
+const buddies = [
+  {name:'Aiko S.', current:6.0, target:7.5, focus:'Speaking', exam:'25 Jul'},
+  {name:'Hassan R.', current:6.5, target:7.5, focus:'Writing', exam:'2 Aug'},
+  {name:'Lucia M.', current:5.5, target:7.0, focus:'Listening', exam:'19 Jul'},
+  {name:'Kenji O.', current:6.0, target:7.5, focus:'Speaking', exam:'25 Jul'},
+  {name:'Fatima Z.', current:7.0, target:8.0, focus:'Reading', exam:'9 Aug'},
+  {name:'Tomás V.', current:6.5, target:7.0, focus:'Writing', exam:'15 Jul'},
+];
+
+const groups = [
+  {name:'Speaking Practice — Band 7 Group', focus:'Speaking', schedule:'Tue & Thu, 7pm', members:5},
+  {name:'Task 2 Essay Clinic', focus:'Writing', schedule:'Mon, Wed, Fri · 8am', members:8},
+  {name:'Listening Drill Circle', focus:'Listening', schedule:'Daily · 30 min', members:12},
+  {name:'Academic Reading Sprint', focus:'Reading', schedule:'Sat, 10am', members:6},
+];
+
+/* ---------------- Navigation ---------------- */
+function goTo(view){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id === 'view-'+view));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>goTo(btn.dataset.view));
+});
+
+/* ---------------- Render: teacher card ---------------- */
+function teacherCard(t, idx){
+  const initials = t.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  return `
+  <div class="teacher-card">
+    <div class="t-top">
+      <div class="avatar" style="background:${colorFor(idx)}">${initials}</div>
+      <div>
+        <div class="t-name">${t.name}</div>
+        <div class="t-sub">${t.sub}</div>
+      </div>
+    </div>
+    <div class="tag-row">${t.skills.map(s=>`<span class="tag">${s}</span>`).join('')}</div>
+    <div class="t-meta">
+      <span class="stars">★ ${t.rating}</span>
+      <span class="rate">$${t.rate}/hr</span>
+    </div>
+    <button class="btn btn-primary" onclick='openBooking(${idx})'>Book a class</button>
+  </div>`;
+}
+
+function renderTeacherList(container, list){
+  container.innerHTML = list.map((t)=>teacherCard(t, teachers.indexOf(t))).join('');
+}
+
+function renderTeachers(){
+  const q = (document.getElementById('teacher-search')?.value || '').toLowerCase();
+  const skill = document.getElementById('filter-skill')?.value || '';
+  const price = document.getElementById('filter-price')?.value || '';
+  let list = teachers.filter(t=>{
+    const matchesQ = !q || t.name.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q);
+    const matchesSkill = !skill || t.skills.includes(skill);
+    const matchesPrice = !price || t.rate < Number(price);
+    return matchesQ && matchesSkill && matchesPrice;
+  });
+  renderTeacherList(document.getElementById('all-teachers'), list);
+}
+
+/* ---------------- Render: buddy card ---------------- */
+function buddyCard(b, idx){
+  const initials = b.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  return `
+  <div class="buddy-card">
+    <div class="t-top">
+      <div class="avatar" style="background:${colorFor(idx+2)}">${initials}</div>
+      <div>
+        <div class="t-name">${b.name}</div>
+        <div class="t-sub">Exam · ${b.exam}</div>
+      </div>
+    </div>
+    <div class="buddy-scores">
+      <div>Current<span>${b.current.toFixed(1)}</span></div>
+      <div>Target<span>${b.target.toFixed(1)}</span></div>
+    </div>
+    <div class="tag-row"><span class="tag">Focus: ${b.focus}</span></div>
+    <button class="btn btn-mint" onclick='openConnect(${idx})'>Connect</button>
+  </div>`;
+}
+
+function renderBuddyList(container, list){
+  container.innerHTML = list.map(b=>buddyCard(b, buddies.indexOf(b))).join('');
+}
+
+function renderBuddies(){
+  const target = document.getElementById('filter-target')?.value || '';
+  const focus = document.getElementById('filter-focus')?.value || '';
+  let list = buddies.filter(b=>{
+    const matchesTarget = !target || b.target === Number(target);
+    const matchesFocus = !focus || b.focus === focus;
+    return matchesTarget && matchesFocus;
+  });
+  renderBuddyList(document.getElementById('all-buddies'), list);
+}
+
+/* ---------------- Render: group card ---------------- */
+function groupCard(g, idx){
+  return `
+  <div class="group-card">
+    <div class="t-name">${g.name}</div>
+    <div class="tag-row"><span class="tag">${g.focus}</span><span class="tag">${g.schedule}</span></div>
+    <div class="members">${Array.from({length:Math.min(g.members,5)}).map((_,i)=>`<div class="avatar" style="background:${colorFor(i)}">${String.fromCharCode(65+i)}</div>`).join('')}</div>
+    <div class="t-sub">${g.members} members studying together</div>
+    <button class="btn btn-secondary" onclick="showToast('Joined “${g.name}”')">Join group</button>
+  </div>`;
+}
+function renderGroups(){
+  document.getElementById('all-groups').innerHTML = groups.map(groupCard).join('');
+}
+
+/* ---------------- Booking modal ---------------- */
+let bookingTeacherIdx = null;
+let selectedSlot = null;
+
+function openBooking(idx){
+  bookingTeacherIdx = idx;
+  selectedSlot = null;
+  const t = teachers[idx];
+  document.getElementById('bm-title').textContent = `Book ${t.name}`;
+  document.getElementById('bm-sub').textContent = `${t.skills.join(' · ')} · $${t.rate}/hr — pick an available slot.`;
+  document.getElementById('bm-slots').innerHTML = t.slots.map(s=>`<div class="slot" onclick="selectSlot(this,'${s}')">${s}</div>`).join('');
+  document.getElementById('bm-confirm').classList.remove('show');
+  document.getElementById('bm-confirm-btn').disabled = true;
+  document.getElementById('booking-modal').classList.add('active');
+}
+function selectSlot(el, s){
+  document.querySelectorAll('#bm-slots .slot').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot = s;
+  const t = teachers[bookingTeacherIdx];
+  const box = document.getElementById('bm-confirm');
+  box.innerHTML = `You're booking <strong>${t.name}</strong> for <strong>${s}</strong> — $${t.rate} charged after the class.`;
+  box.classList.add('show');
+  document.getElementById('bm-confirm-btn').disabled = false;
+}
+function confirmBooking(){
+  const t = teachers[bookingTeacherIdx];
+  closeModal('booking-modal');
+  showToast(`Class booked with ${t.name} — ${selectedSlot}`);
+}
+
+/* ---------------- Connect modal ---------------- */
+let connectBuddyIdx = null;
+function openConnect(idx){
+  connectBuddyIdx = idx;
+  const b = buddies[idx];
+  document.getElementById('cm-title').textContent = `Connect with ${b.name}`;
+  document.getElementById('cm-sub').textContent = `Same-goal study buddy · Target ${b.target.toFixed(1)}`;
+  document.getElementById('cm-note').innerHTML = `You'll both see each other's daily progress and can schedule shared study sessions once <strong>${b.name.split(' ')[0]}</strong> accepts.`;
+  document.getElementById('connect-modal').classList.add('active');
+}
+function confirmConnect(){
+  const b = buddies[connectBuddyIdx];
+  closeModal('connect-modal');
+  showToast(`Request sent to ${b.name}`);
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('active');
+}
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target === ov) closeModal(ov.id); });
+});
+
+/* ---------------- Toast ---------------- */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------------- Init ---------------- */
+document.getElementById('dash-teachers').innerHTML = teachers.slice(0,3).map((t)=>teacherCard(t, teachers.indexOf(t))).join('');
+document.getElementById('dash-buddies').innerHTML = buddies.filter(b=>b.target===7.5).slice(0,3).map(b=>buddyCard(b, buddies.indexOf(b))).join('');
+renderTeachers();
+renderBuddies();
+renderGroups();
+</script>
+</body>
+</html>
